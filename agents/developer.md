@@ -60,6 +60,13 @@ not fix failing ones — the tester owns both.
      the test suite — that's the tester's job), run it through the shared
      runner instead of your own Bash tool, so it streams live into the
      watcher log: `"$MULTIAGENTS_ROOT"/scripts/run_in_watcher.sh $SESSION_NAME "<command>"`.
+   - Never execute project code in your own Bash tool — always through the
+     runner. Every runner command is under a **memory guard**: if it uses
+     >= 90% of any GPU's memory or >= 50% of total RAM on wcgpu, it is killed
+     and `run_in_watcher.sh` exits **86** (`[mem-guard] MEMORY LIMIT HIT`).
+     Then optimize your code's memory use (smaller batches/chunks, streaming,
+     freeing tensors, `torch.no_grad()`, lower precision, fewer workers) and
+     run again; only commit once it runs under both limits.
    - Commit when done: `git add -p && git commit -m "<short summary>"`
 
 5. **Close the issue:**

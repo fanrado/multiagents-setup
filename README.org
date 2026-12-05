@@ -126,6 +126,15 @@ session's Bash tool, so the output is a real live process that streams into
 the watcher log as it happens, not something buried invisibly until a whole
 Claude turn finishes. See =scripts/agents/runner.sh=.
 
+Every runner command runs under a *memory guard* (=scripts/mem_guard.sh=). It
+samples the run's own process tree once a second; if it reaches >= 90% of any
+GPU's memory (=nvidia-smi=) or >= 50% of total RAM, the whole tree is killed
+and =run_in_watcher.sh= exits 86. The agent then optimizes the code's memory
+use and runs again — a run only completes while it stays under both limits.
+Memory other users hold on a shared GPU is not counted against the run. The
+defaults live at the top of =scripts/mem_guard.sh= (=MEM_GUARD_GPU_PCT=,
+=MEM_GUARD_RAM_PCT=, read from the runner's environment).
+
 ** Watching the log
 
 Every agent event and every command the runner executes is appended to one
@@ -474,6 +483,7 @@ multiagents-setup/
     ├── quit_workspace.sh       # C-q handler: force-stop all agents + watcher
     ├── resize_panes.sh         # client-resized hook: keep the 3-pane layout proportional
     ├── run_in_watcher.sh       # Submit a command to the runner, live in the watcher log
+    ├── mem_guard.sh            # Kills a run at >=90% GPU mem or >=50% RAM (exit 86)
     └── agents/
         ├── orchestrator.sh     # Launch orchestrator Claude Code agent
         ├── developer.sh        # Launch developer Claude Code agent

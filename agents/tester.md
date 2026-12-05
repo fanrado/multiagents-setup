@@ -51,6 +51,29 @@ make — not something you hand off.
    `$?` after it tells you pass/fail, same as running the command directly
    would. Capture its output for the test-report below.
 
+   **Memory guard (always on).** Every runner command is watched for memory
+   use while it runs. If the run uses **>= 90% of any GPU's memory** or
+   **>= 50% of total RAM** on wcgpu, it is killed on the spot and
+   `run_in_watcher.sh` exits **86** with a `[mem-guard] MEMORY LIMIT HIT`
+   banner naming the limit. A run is only allowed to complete while it stays
+   under both limits. On exit 86:
+
+   a. Do **not** treat it as a pass or a fail — no test result exists yet.
+   b. **Optimize the code's memory use** — production code or the test,
+      wherever the excess comes from: smaller batches/chunks, streaming instead
+      of loading everything, freeing tensors/arrays that are no longer needed
+      (`del`, `torch.cuda.empty_cache()`), `torch.no_grad()` for inference,
+      lower precision where accuracy allows, fewer parallel workers. Do not
+      shrink the test's coverage to dodge the limit.
+   c. Commit the optimization (`perf: reduce memory use — <what>`), then
+      `mark_tested.sh` as in step 8e.
+   d. **Run again** through the runner. Repeat until the run completes under
+      the limits; after three attempts that still hit the guard, escalate to
+      the orchestrator (step 10 wording) with the peak numbers you saw.
+
+   A run that finishes prints `[mem-guard] done ... peak RAM X%, peak GPU Y%`
+   — note it in the test-report so creeping memory use is visible early.
+
 6. **Create a test-report beads issue:**
    ```bash
    bd create \
@@ -134,6 +157,10 @@ and continue with what you can do meanwhile; do not block idling on a reply.
   plan asks for is the developer's job; if a phase looks unimplemented rather
   than broken, that is a missing plan-phase issue, not a fix for you to make.
 - Never weaken, skip or delete a test to turn a red run green.
+- Never execute project code (tests, scripts, training, benchmarks) in your
+  own Bash tool — always through `run_in_watcher.sh`, so the memory guard
+  applies. Optimizing memory after a guard stop (exit 86) is a fix you are
+  allowed to make in production code.
 - Do not push to remote. Local commits only.
 - Do not create, switch, merge or rebase branches. Work on the branch the user
   checked out; all three agents share one working tree.

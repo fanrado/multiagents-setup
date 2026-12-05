@@ -8,6 +8,10 @@
 # it arrives (so the calling agent sees it too), and exits with the same
 # exit code the command itself produced.
 #
+# Memory guard: the command is always run under scripts/mem_guard.sh. If it
+# reaches >= 90% of any GPU's memory or >= 50% of total RAM it is killed and
+# this script exits 86 — not a test result: optimize memory use and re-run.
+#
 # Usage: run_in_watcher.sh <session> <command...>
 # Example: run_in_watcher.sh multiagents "npm test"
 set -uo pipefail
@@ -46,7 +50,13 @@ touch "$LOG_FILE"
 # `exit` (common in test runners), a brace group would exit the *runner
 # process*, permanently killing it — a subshell contains that to just the
 # submitted command.
-FULL_LINE="( ${CMD} ); printf '${TOKEN}:%s\n' \"\$?\""
+#
+# Every command runs under scripts/mem_guard.sh, which stops the run as soon
+# as its process tree uses >= 90% of any GPU's memory or >= 50% of total RAM
+# and then exits 86 (see that script). The command is passed to it as one
+# `bash -c` argument, quoted with %q so it stays on a single FIFO line.
+GUARD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/mem_guard.sh"
+FULL_LINE="( $(printf '%q' "$GUARD") bash -c $(printf '%q' "$CMD") ); printf '${TOKEN}:%s\n' \"\$?\""
 printf '%s\n' "$FULL_LINE" > "$FIFO"
 
 # Follow new log output live so the caller sees it as it happens, until the
