@@ -2,7 +2,7 @@
 # Background event loop — logs workspace activity and exits when the session ends.
 # Agents (developer, tester) are self-driving via polling loops;
 # this watcher exists only for visibility and orchestrator notifications.
-# It never types into an agent pane: no dispatch, no message.
+# It never types into an agent pane.
 #
 # Launched by workspace.sh; exits automatically when the tmux session ends.
 
@@ -95,8 +95,8 @@ while tmux has-session -t "$SESSION_NAME" 2>/dev/null; do
             if [[ "$status" == "open" ]]; then
                 grep -qxF "$id" "$SEEN_FILE" && continue
                 echo "$id" >> "$SEEN_FILE"
-                # Log only — never dispatch. This used to call dispatch.sh
-                # here, which typed a [DISPATCH] prompt into the developer
+                # Log only. This used to call a dispatch.sh script (since
+                # removed), which typed a [DISPATCH] prompt into the developer
                 # pane the instant an issue appeared in the export: while the
                 # orchestrator was still writing the rest of the plan to
                 # beads, and even into a developer the human had stopped on

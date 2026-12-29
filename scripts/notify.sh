@@ -28,7 +28,7 @@ fi
 
 # Send as a plain-text prompt, not a shell command: the orchestrator pane
 # runs an interactive `claude` session (see scripts/agents/orchestrator.sh),
-# so this becomes a real message in its chat, same as dispatch.sh does for
+# so this becomes a real message in its chat, same as msg.sh does for
 # the developer pane.
 tmux send-keys -t "$ORCH_PANE" \
     ">>> [AGENT ALERT] $MESSAGE" Enter

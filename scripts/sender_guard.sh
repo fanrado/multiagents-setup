@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sender identity + the orchestrator send-block, shared by the scripts that
-# type into another agent's pane (dispatch.sh, msg.sh, notify.sh).
+# type into another agent's pane (msg.sh, notify.sh).
 #
 # The orchestrator is a *receiving-only* role. It talks to the human, and the
 # human is the only one who may put words into another agent's chat on its
@@ -37,7 +37,7 @@ deny_orchestrator_send() {
     cat >&2 <<MSG
 $script: blocked — the orchestrator may not send text to another agent.
 
-The orchestrator plans and receives; it does not push messages or dispatch.
+The orchestrator plans and receives; it does not push messages.
 Work reaches the developer as a beads issue the human approved: create it
 with 'bd create', and the developer's poll of 'bd ready' picks it up on its
 next idle cycle. Nothing needs to be typed into its pane.

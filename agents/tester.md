@@ -134,7 +134,7 @@ make — not something you hand off.
 
 ## Asking another agent
 
-The routine workflow moves along fixed edges (dispatch, test-report,
+The routine workflow moves along fixed edges (beads issue, test-report,
 validation, notify). For anything off that path — a specific question whose
 answer only one other role has — message that role directly:
 

@@ -15,8 +15,8 @@
 # and no shell quoting buried in a prompt string.
 #
 # Each iteration stamps a heartbeat file before sleeping (see scripts/idle.sh),
-# so dispatch.sh/msg.sh can tell a pane that is merely waiting — safe to
-# interrupt, so a new dispatch is read at once instead of minutes later — from
+# so msg.sh can tell a pane that is merely waiting — safe to
+# interrupt, so a new message is read at once instead of minutes later — from
 # a pane doing real work.
 set -uo pipefail
 
@@ -47,9 +47,10 @@ HEARTBEAT="$(agent_idle_file "$ROLE" "$SESSION")"
 probe() {
     case "$ROLE" in
         developer)
-            # bd ready lists open, unblocked issues only — a dispatched issue
-            # stays open until the developer claims it, so a dispatch whose
-            # keystroke was queued or lost is still found here.
+            # bd ready lists open, unblocked issues only. This poll is the
+            # single way work reaches the developer: an issue stays open
+            # until the developer claims it, so nothing has to be typed into
+            # its pane and a pane restart loses nothing.
             local ready
             ready=$(bd ready --json 2>/dev/null || echo "[]")
             [[ -z "$ready" || "$ready" == "[]" ]] && return 1

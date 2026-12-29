@@ -44,7 +44,7 @@ open → in_progress → closed
 ** plan-phase
 
 A plan has two levels: **phases** (themed groupings, human-facing only, not
-beads issues) and **steps** (the atomic dispatchable unit — one =plan-phase=
+beads issues) and **steps** (the atomic unit of work — one =plan-phase=
 beads issue per step). See =agents/orchestrator.md= for the full Phase/Step
 rules. Created by the user (or orchestrator agent) in the orchestrator pane
 — but not until
@@ -61,8 +61,8 @@ Each issue must:
   violations, see below).
 - Stay =open= until the developer claims it. Creating the issue *is* the
   handoff: the developer finds it through its own =bd ready= poll
-  (=scripts/idle_wait.sh=). Nothing is typed into the developer pane — neither
-  the orchestrator nor the watcher dispatches.
+  (=scripts/idle_wait.sh=). Nothing is typed into the developer pane to
+  deliver it — there is no dispatch command.
 
 If the developer finds a step too broad (>2 files) or too vague
 (no single unambiguous implementation), it runs =scripts/notify.sh= to alert
@@ -110,7 +110,7 @@ prefixes so entries are searchable:
 
 Search with: =bd memories <keyword>=
 
-* Dispatch Flow
+* Handoff Flow
 
 #+BEGIN_EXAMPLE
 User (orchestrator pane)

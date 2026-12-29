@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Send a free-form message from one agent to another.
 #
-# dispatch.sh and notify.sh cover the two fixed edges of the routine workflow
-# (orchestrator -> developer, anyone -> orchestrator). This script covers
-# everything else: any role asking any other role a specific, off-script
+# notify.sh covers the one fixed alert edge of the routine workflow
+# (developer/tester -> orchestrator). This script covers everything else: any role asking any other role a specific, off-script
 # question — "which fixture does test_foo use?", "is the API surface final?" —
 # without the asker hand-rolling tmux send-keys.
 #

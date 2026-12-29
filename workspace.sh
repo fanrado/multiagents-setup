@@ -129,7 +129,7 @@ tmux set-option -t "$SESSION_NAME" pane-border-status top
 
 # Label each pane and stamp its permanent role. Scripts look panes up by
 # @role, never by title: claude rewrites the pane title with the task it is
-# working on, which used to make dispatch.sh & co. lose the developer pane.
+# working on, which used to make msg.sh & co. lose the developer pane.
 tmux_pane_role "$LEFT" "$PANE_ORCHESTRATOR"
 tmux_pane_role "$TR" "$PANE_DEVELOPER"
 tmux_pane_role "$BR" "$PANE_TESTER"

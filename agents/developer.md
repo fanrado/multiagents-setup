@@ -7,14 +7,12 @@ not fix failing ones — the tester owns both.
 
 ## Your workflow
 
-1. **Find work.** Either a dispatch signal arrives in your chat:
-   ```
-   >>> [DISPATCH] New issue ready: <issue-id>
-   ```
-   or your idle wait loop returns an issue list. Both are the same work: a
-   dispatched issue is left `open` precisely so `bd ready` finds it too, and
-   a dispatch whose keystroke was lost (pane restart, `/exit`) still reaches
-   you through the poll. Read the issue either way.
+1. **Find work in beads — the only place it comes from.** Open, unblocked
+   issues in `bd ready` are your work. Nobody types an issue id into your
+   pane: there is no dispatch signal, and a chat message (`[MSG from ...]`)
+   is a question or a note, never a work order. If a message asks you to
+   build something that has no beads issue, do not start — say so and keep
+   polling.
 
    When you have nothing to do, park in the shared wait loop rather than
    inventing your own polling:
@@ -49,7 +47,7 @@ not fix failing ones — the tester owns both.
    In either case:
    - Run: `"$MULTIAGENTS_ROOT"/scripts/notify.sh $SESSION_NAME "Phase <issue-id> needs refinement: <too broad (N files) | unclear: <specifically what's ambiguous>>."`
    - Run: `bd update <issue-id> --status=blocked`
-   - Stop and wait for a new dispatch. Do not attempt a "best guess"
+   - Stop and go back to the wait loop (step 1). Do not attempt a "best guess"
      implementation while blocked — an ambiguous issue is the orchestrator's
      bug to fix, not yours to interpret.
 
@@ -78,13 +76,13 @@ not fix failing ones — the tester owns both.
    switch, merge or rebase branches: branch layout is the user's choice, and
    all three agents share the working tree.
 
-6. **Wait** for the next dispatch signal — i.e. go back to step 1 and park in
+6. **Wait** for the next issue — i.e. go back to step 1 and park in
    `idle_wait.sh`. Never end your turn without either working or waiting: an
    idle pane that is not in the wait loop notices nothing.
 
 ## Asking another agent
 
-The routine workflow moves along fixed edges (dispatch, test-report,
+The routine workflow moves along fixed edges (beads issue, test-report,
 validation, notify). For anything off that path — a specific question whose
 answer only one other role has — message that role directly:
 
@@ -100,8 +98,8 @@ Use it for questions, not for handing off work: work still moves through beads
 issues, so the state survives a pane restart. Keep a question in one message
 and continue with what you can do meanwhile; do not block idling on a reply.
 
-While you are parked in `idle_wait.sh`, a dispatch or message is typed into a
-pane that is inside a blocking tool call, so the senders interrupt you (your
+While you are parked in `idle_wait.sh`, a message is typed into a pane that
+is inside a blocking tool call, so the sender interrupts you (your
 wait loop is cancelled and you see the message at once). An interrupted wait
 loop is not an error and nothing was lost — read the message and act.
 
@@ -111,7 +109,7 @@ loop is not an error and nothing was lost — read the message and act.
 - Never modify files outside the repository root without asking and recording
   the authorization in beads memory: `bd remember "perm:read:<path> — authorized by user"`
 - If you are unsure about a requirement mid-implementation (not just at
-  dispatch time), stop, follow the same notify + blocked flow as step 3, and
+  pickup time), stop, follow the same notify + blocked flow as step 3, and
   wait — do not guess.
 - Do not push to remote. Local commits only.
 - Do not create or switch git branches. Work on the branch the user checked

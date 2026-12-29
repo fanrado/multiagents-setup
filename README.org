@@ -72,8 +72,8 @@ of your plan:
   Creating the issue *is* the handoff — the developer's own =bd ready= poll
   picks it up. See =agents/orchestrator.md= for the exact rule.
 - *The orchestrator cannot send anything to another agent.* It receives
-  messages and talks to you; =dispatch.sh=, =msg.sh= and =notify.sh= refuse to
-  run from its pane. Its only write surface is =bd=, and every =bd= write
+  messages and talks to you; =msg.sh= and =notify.sh= refuse to run from its
+  pane. Its only write surface is =bd=, and every =bd= write
   needs your approval first. See "The orchestrator is receive-only" below.
 
 * Overview
@@ -156,7 +156,7 @@ You (orchestrator, left)
   │     (no beads issues yet — you cannot edit files, only plan)
   │  2. Once you explicitly approve the full plan, one plan-phase
   │     beads issue is created per step (≤ 2 files, 1 ideal)
-  │  3. Nothing is dispatched — the developer's bd ready poll
+  │  3. Nothing is sent to the developer — its bd ready poll
   │     picks the open issue up within 30s
   ▼
 Developer (top right)
@@ -335,19 +335,13 @@ Two corollaries:
   =in_progress=, which hides it from the very poll that delivers it. The
   developer claims it when it actually starts.
 
-=dispatch.sh <issue-id>= still exists for *you* to nudge the developer to look
-sooner (from your own terminal, not from the orchestrator pane — see below);
-it is a nudge, never the delivery mechanism. Nothing in the workspace runs it
-for you: the background watcher only logs new issues, it does not dispatch
-them. So a developer you have stopped on purpose stays stopped while the
-orchestrator writes issues — no =[DISPATCH]= text is left waiting in its
-input.
-
-#+BEGIN_SRC sh
-~/multiagents-setup/scripts/dispatch.sh <issue-id>
-# example:
-~/multiagents-setup/scripts/dispatch.sh myproject-abc
-#+END_SRC
+There is deliberately no command that pushes an issue at the developer. An
+earlier =dispatch.sh= typed the issue id into the developer pane (and the
+background watcher ran it for every new issue); it was removed, and the
+watcher now only logs. So a developer you have stopped on purpose stays
+stopped while the orchestrator writes issues — nothing is left waiting in its
+input — and beads is never written by the orchestrator and worked by the
+developer at the same moment because of a pushed prompt.
 
 ** The orchestrator is receive-only
 
@@ -355,9 +349,9 @@ The orchestrator plans and talks to you. It can *receive* messages from the
 other agents (=[MSG from ...]=, and =[AGENT ALERT]= via =notify.sh=), but it
 cannot send anything to anyone:
 
-- =dispatch.sh=, =msg.sh= and =notify.sh= each check the calling pane's =@role=
-  stamp and exit with an error when it is =orchestrator=. The check lives in
-  =scripts/sender_guard.sh=, shared by all three, with no environment escape
+- =msg.sh= and =notify.sh= each check the calling pane's =@role= stamp and
+  exit with an error when it is =orchestrator=. The check lives in
+  =scripts/sender_guard.sh=, shared by both, with no environment escape
   hatch — an env var the orchestrator could set itself would not be a block.
 - File mutation is already off at the tool level (=--disallowed-tools
   Edit,Write,NotebookEdit= in =scripts/agents/orchestrator.sh=). Its only write
@@ -389,7 +383,7 @@ the real cadence silently drifts into minutes.
 While an agent is parked there, it is inside a tool call: text typed into its
 pane only queues until that call returns. So each wait iteration stamps a
 heartbeat file (=$TMPDIR/multiagents-<session>/<role>.idle=), and
-=dispatch.sh=/=msg.sh= interrupt the pane — Escape, claude's own interrupt —
+=msg.sh= interrupts the pane — Escape, claude's own interrupt —
 when that heartbeat proves it is merely sleeping. A pane doing real work is
 never interrupted, so a message to a busy agent still waits for its current
 turn to end. Tune the cadence with =AGENT_IDLE_INTERVAL= and
@@ -400,9 +394,10 @@ turn to end. Tune the cadence with =AGENT_IDLE_INTERVAL= and
 Available to you and to the developer and tester panes — not to the
 orchestrator, which is blocked from every send path (see above).
 
-=dispatch.sh= and =notify.sh= cover the two fixed edges of the routine
-pipeline. Everything else — one agent asking another a specific, off-script
-question, or you poking a single pane from a shell — goes through =msg.sh=:
+=notify.sh= covers the one fixed alert edge of the routine pipeline (developer
+or tester → orchestrator). Everything else — one agent asking another a
+specific, off-script question, or you poking a single pane from a shell — goes
+through =msg.sh=:
 
 #+BEGIN_SRC sh
 ~/multiagents-setup/scripts/msg.sh <role> "<message>"
@@ -478,7 +473,6 @@ multiagents-setup/
     ├── tmux_helpers.sh         # Shared tmux functions (split, title, send)
     ├── conda_env.sh            # Activate the multiagents-tools conda env (tmux) if it exists
     ├── sender_guard.sh         # Caller role + the orchestrator send-block
-    ├── dispatch.sh             # Nudge the developer to look at an issue now
     ├── idle_wait.sh            # Bounded 30s/iteration wait loop for an idle agent
     ├── idle.sh                 # Idle heartbeat convention + safe pane interrupt
     ├── mark_tested.sh          # Stamp HEAD as tested, so the tester skips its own fixes

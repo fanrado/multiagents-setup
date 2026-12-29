@@ -26,10 +26,10 @@ echo "[developer] WORKSPACE_DIR  : $WORKSPACE_DIR"
 # model to just re-run it if it comes back empty, so refreshing no longer
 # depends on the wrapper script ever seeing `claude` exit.
 #
-# While that call blocks, a dispatch typed into this pane only queues. That is
-# fine now: idle_wait.sh stamps a heartbeat each iteration and dispatch.sh
-# interrupts a provably-sleeping pane before typing, and even a lost keystroke
-# is recovered because a dispatched issue stays open in `bd ready`.
+# While that call blocks, a message typed into this pane only queues. That is
+# fine: idle_wait.sh stamps a heartbeat each iteration and msg.sh interrupts a
+# provably-sleeping pane before typing. Work itself is never typed in — it is
+# found by this poll, as an open issue in `bd ready`.
 POLL_CMD="\"$MULTIAGENTS_ROOT\"/scripts/idle_wait.sh developer $SESSION_NAME"
 
 POLL_PROMPT="No open issues right now. Run this exact command via your Bash tool with a 600000ms timeout and let it run to completion (it blocks itself, re-checking every 30 seconds): $POLL_CMD. If it exits after printing an issue list, read each with 'bd show <id>', claim it with 'bd update <id> --status=in_progress', implement the feature in $WORKSPACE_DIR, commit your changes, then close it with 'bd close <id>', and immediately run 'bd ready' again for more work. If it exits saying the wait window elapsed with nothing found, run the exact same command again right away. Keep repeating — never leave the loop unattended."

@@ -3,9 +3,9 @@
 #
 # An agent pane with no work parks inside one long, self-blocking loop
 # (scripts/idle_wait.sh) that it runs through claude's own Bash tool. While
-# that tool call is running, text typed into the pane by dispatch.sh or msg.sh
+# that tool call is running, text typed into the pane by msg.sh
 # does not become a prompt — claude queues it until the call returns, which can
-# be minutes later. That is what "the orchestrator dispatched, but the
+# be minutes later. That is what "a message was sent, but the
 # developer took forever to start" actually was.
 #
 # So idle_wait.sh stamps a heartbeat file once per wait iteration, and a sender
