@@ -59,9 +59,12 @@ Each issue must:
   developer agent can implement without asking questions or picking between
   multiple reasonable approaches (except to escalate scope/clarity
   violations, see below).
-- Be dispatched explicitly via ="$MULTIAGENTS_ROOT"/scripts/dispatch.sh <issue-id>=.
+- Stay =open= until the developer claims it. Creating the issue *is* the
+  handoff: the developer finds it through its own =bd ready= poll
+  (=scripts/idle_wait.sh=). Nothing is typed into the developer pane — neither
+  the orchestrator nor the watcher dispatches.
 
-If the developer finds a dispatched step too broad (>2 files) or too vague
+If the developer finds a step too broad (>2 files) or too vague
 (no single unambiguous implementation), it runs =scripts/notify.sh= to alert
 the orchestrator and sets the issue to =blocked= instead of guessing — see
 =agents/developer.md=. The orchestrator then rewrites the step's description
@@ -113,11 +116,11 @@ Search with: =bd memories <keyword>=
 User (orchestrator pane)
   │  drafts and refines the plan in conversation — no beads issues yet
   │  once the full plan is explicitly approved:
-  │    writes plan-phase issues in beads
-  │    runs: "$MULTIAGENTS_ROOT"/scripts/dispatch.sh <issue-id>
+  │    writes plan-phase issues in beads — that is the whole handoff,
+  │    nothing is sent to the developer pane
   ▼
 Developer (top-right pane)
-  │  receives issue ID via tmux, marks in_progress
+  │  finds the open issue via its bd ready poll, marks in_progress
   │  implements feature on the current branch
   │  if scope > 2 files OR the step is too vague to implement without
   │    guessing: scripts/notify.sh → orchestrator, marks blocked

@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-# Dispatch work to the developer agent (tab 2).
+# Manually nudge the developer pane to look at an issue now.
+#
+# This is a tool for the HUMAN, run from their own terminal. Nothing in the
+# workspace calls it automatically: work reaches the developer through its own
+# `bd ready` poll (scripts/idle_wait.sh), and the beads issue is the handoff.
+# The orchestrator pane is blocked from it (scripts/sender_guard.sh).
+#
 # Usage:
-#   dispatch.sh <issue-id> [session-name]          # dispatch a beads issue (marks in_progress)
-#   dispatch.sh -m "message" [session-name]        # send a free-form prompt to the developer tab
+#   dispatch.sh <issue-id> [session-name]          # nudge about a beads issue (leaves it open)
+#   dispatch.sh -m "message" [session-name]        # send a free-form prompt to the developer pane
 #   dispatch.sh --message "message" [session-name]
 set -euo pipefail
 

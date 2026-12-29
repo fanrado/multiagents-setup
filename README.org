@@ -337,7 +337,11 @@ Two corollaries:
 
 =dispatch.sh <issue-id>= still exists for *you* to nudge the developer to look
 sooner (from your own terminal, not from the orchestrator pane — see below);
-it is a nudge, never the delivery mechanism.
+it is a nudge, never the delivery mechanism. Nothing in the workspace runs it
+for you: the background watcher only logs new issues, it does not dispatch
+them. So a developer you have stopped on purpose stays stopped while the
+orchestrator writes issues — no =[DISPATCH]= text is left waiting in its
+input.
 
 #+BEGIN_SRC sh
 ~/multiagents-setup/scripts/dispatch.sh <issue-id>

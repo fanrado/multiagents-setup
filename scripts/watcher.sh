@@ -2,6 +2,7 @@
 # Background event loop — logs workspace activity and exits when the session ends.
 # Agents (developer, tester) are self-driving via polling loops;
 # this watcher exists only for visibility and orchestrator notifications.
+# It never types into an agent pane: no dispatch, no message.
 #
 # Launched by workspace.sh; exits automatically when the tmux session ends.
 
@@ -56,7 +57,7 @@ _pane() {
 }
 
 # Seed seen-issues with non-open issues only.
-# Open issues are left unseeded so the developer is dispatched them on the first poll.
+# Open issues are left unseeded so they are logged on the first poll.
 touch "$SEEN_FILE"
 # Seed closed-issues so we don't notify about work that predates this session.
 touch "$CLOSED_FILE"
@@ -94,10 +95,17 @@ while tmux has-session -t "$SESSION_NAME" 2>/dev/null; do
             if [[ "$status" == "open" ]]; then
                 grep -qxF "$id" "$SEEN_FILE" && continue
                 echo "$id" >> "$SEEN_FILE"
+                # Log only — never dispatch. This used to call dispatch.sh
+                # here, which typed a [DISPATCH] prompt into the developer
+                # pane the instant an issue appeared in the export: while the
+                # orchestrator was still writing the rest of the plan to
+                # beads, and even into a developer the human had stopped on
+                # purpose (the text sat in its input until Enter). The
+                # watcher runs outside any pane, so sender_guard.sh saw it as
+                # `user` and the orchestrator send-block never applied. The
+                # developer finds work through its own `bd ready` poll
+                # (scripts/idle_wait.sh); the issue is the only handoff.
                 log "New open issue: $id — $title"
-                "$SCRIPT_DIR/dispatch.sh" "$id" "$SESSION_NAME" 2>/dev/null \
-                    && log "Dispatched $id to developer" \
-                    || log "dispatch failed for $id (developer pane not ready?)"
             elif [[ "$status" == "closed" ]]; then
                 grep -qxF "$id" "$CLOSED_FILE" && continue
                 echo "$id" >> "$CLOSED_FILE"
