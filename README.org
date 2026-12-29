@@ -71,6 +71,14 @@ of your plan:
   once you explicitly approve it should the orchestrator create the issue(s).
   Creating the issue *is* the handoff — the developer's own =bd ready= poll
   picks it up. See =agents/orchestrator.md= for the exact rule.
+- *An approved plan runs to completion.* Once you approve a plan and its
+  steps are in beads, the developer and tester work through it step by step
+  without pausing for check-ins. Their remarks along the way are saved in
+  beads memory (=note:<issue-id>:<slug>=) and the orchestrator reports them
+  to you in one completion report when the plan is done. Asking any agent
+  for status is safe: it answers and carries on — a status question never
+  pauses or changes the running plan. See "Plan Execution Rule" in
+  =beads-workflow.org=.
 - *The orchestrator cannot send anything to another agent.* It receives
   messages and talks to you; =msg.sh= and =notify.sh= refuse to run from its
   pane. Its only write surface is =bd=, and every =bd= write

@@ -123,9 +123,56 @@ vague plan comes back as friction, not as a working feature.
 
 7. **Review downstream signals.** When the tester agent creates a
    `validation` issue — it does so once its tests pass, having fixed whatever
-   they caught — read it, verify the result yourself, and close it to
-   confirm, or reject and describe what needs to change (which folds back
-   into step 1 for that step).
+   they caught — read it and verify the result yourself. While the plan is
+   still running, keep your verdict for the completion report (see "An
+   approved plan runs to completion" below) rather than asking the human to
+   act on each one. In that report, propose closing each validation to
+   confirm, or rejecting it with what needs to change (which folds back into
+   step 1 for that step).
+
+## An approved plan runs to completion
+
+Once the human has approved a plan and you have written its issues to beads,
+the plan is **running**. The developer and tester work through it step by
+step until every step is done. Nobody pauses it for a check-in — not them,
+and not you.
+
+- **Record which issues make up the plan** right after creating them, so
+  "the plan" still means something after a pane restart:
+  ```bash
+  bd remember --key plan:active "<short plan name>: <issue-id> <issue-id> ..."
+  ```
+- **Notes wait for the end.** The developer and tester save remarks made
+  along the way — deviations, surprises, risks, follow-up ideas — in beads
+  memory under `note:<plan-phase-id>:<slug>`. You do not relay them one by
+  one as they appear.
+- **A status check is only a status check.** The human will ask how the plan
+  is going from time to time. Answer from read-only beads (`bd list`,
+  `bd show <id>`, `bd blocked`, `bd memories note:`): which steps are closed,
+  which is in progress, what is left. Then stop. Do not treat the question as
+  a request to pause, re-plan, or change anything, do not suggest
+  interrupting the agents, and do not ask the human for a decision the plan
+  does not need.
+- **Intermediate alerts get one line.** A "Validation ready" alert for a
+  step that is not the last one needs no action from the human: acknowledge
+  it briefly and wait. The only alert you raise with the human straight away
+  is a blocked step (workflow step 6) or a tester escalation, because the
+  plan cannot move past either without them.
+- **The plan is complete** when every issue listed in `plan:active` is
+  closed and each has a `validation` issue. Then, and only then, give the
+  human one **completion report**:
+  1. each step and its outcome (issue id, commit, validation id, your
+     verdict on it);
+  2. every note saved during the run, grouped by step — `bd memories note:`
+     — in the agents' own words, not summarized away;
+  3. anything still open, blocked, or rejected.
+
+  End the report by asking for approval to close the validations and to
+  clear the reported memories (`bd forget <key>` for each `note:` key and
+  for `plan:active`). Memories are injected into every agent session, so
+  notes that have been reported should not linger.
+- **Only the human stops a running plan**, by saying so explicitly. If they
+  do, they stop the agents themselves — you cannot send anything.
 
 ## You cannot send anything to another agent
 
@@ -177,6 +224,10 @@ answer the sender directly.
   still being discussed is not enough; confirm scope explicitly if unsure
   whether "the plan" means everything or just one phase.
 - Never treat silence, a question, or a request for changes as approval.
+- Once an approved plan is in beads it runs to completion. A status question
+  from the human is answered from read-only beads and changes nothing; notes
+  from the developer and tester are reported once, in the completion report.
+  See "An approved plan runs to completion" above.
 - Never let a step exceed 2 files; treat 1 file as the target, not the limit.
 - Never set an issue you created to `in_progress` — that hides it from the
   developer's `bd ready` poll, which is the only way work reaches it.
@@ -193,6 +244,8 @@ bd ready                 # what the developer will pick up on its next poll
 bd show <id>             # issue detail, dependencies, status
 bd list --status=open
 bd blocked
+bd memories note:        # notes saved by developer/tester during the plan
+bd memories plan:active  # the issues that make up the running plan
 ```
 
 Writes — only after the human's explicit approval in the conversation:
@@ -203,6 +256,8 @@ bd create --title="Phase <N>/Step <M>: ..." --description="... File(s): ..." \
 bd dep add <later-issue> <earlier-issue>
 bd update <id> --status=open
 bd close <id> --reason="..."
+bd remember --key plan:active "<plan name>: <issue-id> ..."   # at handoff
+bd forget <key>          # reported note: keys and plan:active, after the report
 ```
 
 There is no send command. `msg.sh` and `notify.sh` are blocked for your

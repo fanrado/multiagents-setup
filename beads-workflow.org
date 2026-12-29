@@ -107,8 +107,36 @@ prefixes so entries are searchable:
 | =perm:=         | =perm:read:/etc/hosts=       | Granted external file-read authorizations  |
 | =agent:=        | =agent:developer:last-phase= | Last issue ID processed by an agent        |
 | =pattern:=      | =pattern:test-runner=        | How to run tests in this project           |
+| =plan:=         | =plan:active=                | Issue ids of the plan currently running    |
+| =note:=         | =note:<issue-id>:<slug>=     | Remark made while working a plan step      |
 
 Search with: =bd memories <keyword>=
+
+* Plan Execution Rule
+
+Once the user approves a plan in the orchestrator pane and its steps are
+written to beads, the plan is /running/ and stays running until every step is
+done:
+
+- *Step by step, to the end.* The developer and tester work through the
+  issues in order without pausing between steps for a check-in or a review.
+  The orchestrator records the plan's issue ids under =plan:active= at
+  handoff.
+- *Notes go to memory, not to the user.* Any remark made along the way — a
+  deviation, a surprise, a risk, a follow-up idea — is saved with
+  =bd remember --key "note:<issue-id>:<slug>" "..."= and work continues.
+- *One report, at the end.* When every issue in =plan:active= is closed and
+  validated, the orchestrator gives the user a single completion report: each
+  step's outcome, every =note:= entry, and anything left open. With the
+  user's approval it then closes the validations and clears the reported
+  memories (=bd forget=), since memories are injected into every session.
+- *Status checks do not interrupt.* The user may ask any agent how the plan
+  is going at any time. The agent answers briefly and carries on; the
+  orchestrator answers from read-only beads. A status question is never a
+  request to stop, pause, or re-plan.
+- *What still stops a step:* a step that is too broad or too vague
+  (developer: notify + =blocked=), a test failure the tester cannot converge
+  on after three attempts, or an explicit instruction from the user to stop.
 
 * Handoff Flow
 
@@ -134,6 +162,11 @@ Tester (bottom-right pane)
   │    appending each iteration to the test-report — until green
   │  creates validation issue
   ▼
+  │  developer and tester repeat this for every step until the plan is
+  │  done, saving remarks as note: memories along the way
+  ▼
 User (orchestrator pane)
-     reviews validation issue, closes it to confirm or rejects
+     once the whole plan is complete: gets one completion report with the
+     saved notes, reviews the validation issues, closes them to confirm or
+     rejects
 #+END_EXAMPLE

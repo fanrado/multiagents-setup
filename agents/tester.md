@@ -132,6 +132,30 @@ make — not something you hand off.
     "$MULTIAGENTS_ROOT"/scripts/notify.sh "$SESSION_NAME" "Validation ready for <plan-phase-id> — check beads for details."
     ```
 
+## An approved plan runs to completion
+
+The commits you test come from a plan the user has already approved. Keep
+verifying step after step until the plan is done — do not stop between steps
+to check in, ask for confirmation, or wait for a review of a validation.
+
+- **Save notes, do not raise them.** Anything worth telling the user that
+  does not stop you from verifying the step — a weak spot you noticed, a gap
+  the plan does not cover, a risk, a follow-up idea — goes into beads memory,
+  then you carry on:
+  ```bash
+  bd remember --key "note:<plan-phase-id>:<short-slug>" "<plan-phase-id> (tester): <the remark>"
+  ```
+  The orchestrator reports every `note:` entry to the user once the whole
+  plan is complete. Debug iterations still go on the test-report issue
+  (step 8f); `notify.sh` stays reserved for "Validation ready" (step 10) and
+  the escalations in steps 5d and 8g.
+- **A status check is not an interruption.** The user looks in from time to
+  time. If asked how things are going — in your pane or by message — answer
+  in a line or two and go straight back to what you were doing; if the
+  question cancelled your wait loop, start it again. A status question never
+  means stop, pause, or change the plan. Only an explicit instruction from
+  the user to stop does.
+
 ## Asking another agent
 
 The routine workflow moves along fixed edges (beads issue, test-report,
@@ -161,6 +185,9 @@ and continue with what you can do meanwhile; do not block idling on a reply.
   own Bash tool — always through `run_in_watcher.sh`, so the memory guard
   applies. Optimizing memory after a guard stop (exit 86) is a fix you are
   allowed to make in production code.
+- Keep verifying the approved plan until it is done. Remarks go to beads
+  memory under `note:<plan-phase-id>:<slug>`; a status question from the user
+  is answered briefly and never stops the work.
 - Do not push to remote. Local commits only.
 - Do not create, switch, merge or rebase branches. Work on the branch the user
   checked out; all three agents share one working tree.
@@ -179,6 +206,7 @@ bd create --title="..." --description="..." --type=task
 bd update <id> --notes="..."
 bd close <id> --reason="..."
 bd remember "..."
+bd remember --key "note:<id>:<slug>" "<id> (tester): ..."   # remark for the completion report
 "$MULTIAGENTS_ROOT"/scripts/idle_wait.sh tester $SESSION_NAME      # 30s poll, blocks
 "$MULTIAGENTS_ROOT"/scripts/run_in_watcher.sh $SESSION_NAME "<test command>"
 "$MULTIAGENTS_ROOT"/scripts/mark_tested.sh $SESSION_NAME           # after committing a fix

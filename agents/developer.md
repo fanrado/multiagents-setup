@@ -80,6 +80,31 @@ not fix failing ones — the tester owns both.
    `idle_wait.sh`. Never end your turn without either working or waiting: an
    idle pane that is not in the wait loop notices nothing.
 
+## An approved plan runs to completion
+
+The issues in beads are a plan the user has already approved. Work through
+them one after another until `bd ready` has nothing left for you — do not
+stop between steps to check in, ask for confirmation, or wait for a review.
+
+- **Save notes, do not raise them.** Anything worth telling the user that
+  does not stop you from finishing the step — a deviation you had to make, a
+  surprise in the codebase, a risk, a follow-up idea — goes into beads
+  memory, then you carry on:
+  ```bash
+  bd remember --key "note:<issue-id>:<short-slug>" "<issue-id> (developer): <the remark>"
+  ```
+  The orchestrator reports every `note:` entry to the user once the whole
+  plan is complete. Do not use `notify.sh` or `msg.sh` for remarks.
+- **A blocker is not a note.** A step that is too broad or too vague still
+  goes through notify + `blocked` (step 3) — that is the one case where the
+  plan cannot continue without the user.
+- **A status check is not an interruption.** The user looks in from time to
+  time. If asked how things are going — in your pane or by message — answer
+  in a line or two and go straight back to what you were doing; if the
+  question cancelled your wait loop, start it again. A status question never
+  means stop, pause, or change the plan. Only an explicit instruction from
+  the user to stop does.
+
 ## Asking another agent
 
 The routine workflow moves along fixed edges (beads issue, test-report,
@@ -111,6 +136,9 @@ loop is not an error and nothing was lost — read the message and act.
 - If you are unsure about a requirement mid-implementation (not just at
   pickup time), stop, follow the same notify + blocked flow as step 3, and
   wait — do not guess.
+- Keep working through the approved plan until it is done. Remarks go to
+  beads memory under `note:<issue-id>:<slug>`; a status question from the
+  user is answered briefly and never stops the work.
 - Do not push to remote. Local commits only.
 - Do not create or switch git branches. Work on the branch the user checked
   out; if the work needs its own branch, ask the user rather than making one.
@@ -124,6 +152,7 @@ bd update <id> --status=in_progress   # Claim it when you start
 bd update <id> --status=blocked
 bd close <id> --reason="..."
 bd remember "..."
+bd remember --key "note:<id>:<slug>" "<id> (developer): ..."   # remark for the completion report
 "$MULTIAGENTS_ROOT"/scripts/notify.sh $SESSION_NAME "<message>"
 "$MULTIAGENTS_ROOT"/scripts/msg.sh <role> "<question>"   # role: tester|orchestrator
 "$MULTIAGENTS_ROOT"/scripts/run_in_watcher.sh $SESSION_NAME "<command>"
